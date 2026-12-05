@@ -1,19 +1,11 @@
-const { test, expect } = require('@playwright/test');
-const { LoginAction } = require('../PageActions/LoginPageActions.spec');
-const { ProductsPageActions } = require('../PageActions/ProductsPageActions.spec');
-const { CheckoutPageActions } = require('../PageActions/CheckoutPageActions.spec');
+const { test, expect } = require('../fixtures/baseFixtures');
 
 test.describe('SauceDemo End-to-End Checkout', () => {
 
-    test('Complete purchase flow from Login to Finish', async ({ page }) => {
-        const loginAction = new LoginAction(page);
-        const productsAction = new ProductsPageActions(page);
-        const checkoutAction = new CheckoutPageActions(page);
-
+    test('Complete purchase flow from Login to Finish', async ({ loginAction, productsAction, checkoutAction }) => {
         // 1. Launch & Login
-        await loginAction.launchBrowser('https://www.saucedemo.com/');
+        await loginAction.launchBrowser('/');
         await loginAction.login('standard_user', 'secret_sauce');
-
 
         // 2. Add Backpack to Cart & Click Cart Icon
         await productsAction.addBackpackToCart();
@@ -28,8 +20,7 @@ test.describe('SauceDemo End-to-End Checkout', () => {
         await checkoutAction.clickFinish();
 
         // 5. Verify Order Confirmation Header
-        const confirmationText = await checkoutAction.getConfirmationMessage();
-        expect(confirmationText).toContain('Thank you for your order!');
+        await expect(checkoutAction.completeHeader).toHaveText('Thank you for your order!');
     });
 
 });

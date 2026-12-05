@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(
+            name: 'BROWSER',
+            choices: ['chromium', 'firefox', 'webkit'],
+            description: 'Select browser to run Playwright tests'
+        )
+    }
+
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                dir('SauceDemo_Practice') {
+                    bat 'npm install'
+                    bat "npx playwright install ${params.BROWSER}"
+                }
+            }
+        }
+
+        stage('Run Playwright Tests') {
+            steps {
+                dir('SauceDemo_Practice') {
+                    bat "npx playwright test --project=${params.BROWSER}"
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            dir('SauceDemo_Practice') {
+                junit allowEmptyResults: true, testResults: 'test-results/junit-results.xml'
+                archiveArtifacts artifacts: 'playwright-report/**', allowEmptyArchive: true
+            }
+        }
+    }
+}

@@ -1,24 +1,22 @@
-const { test, expect } = require('@playwright/test');
-const { LoginAction } = require('../PageActions/LoginPageActions.spec.js');
+const { test, expect } = require('../fixtures/baseFixtures');
+const loginData = require('../Test-Data/loginData.json');
 
-test.describe('SauceDemo Login Tests', () => {
+test.describe('SauceDemo Data-Driven Login Tests', () => {
 
-    test('User should login successfully with valid credentials', async ({ page }) => {
-        const loginAction = new LoginAction(page);
-
-        await loginAction.launchBrowser('https://www.saucedemo.com/');
-        await loginAction.login('standard_user', 'secret_sauce');
-
+    test.beforeEach(async ({ loginAction }) => {
+        await loginAction.launchBrowser('/');
     });
 
-    test('User should see error message with invalid credentials', async ({ page }) => {
-        const loginAction = new LoginAction(page);
+    for (const data of loginData) {
+        test(`Login test: ${data.caseName}`, async ({ page, loginAction }) => {
+            await loginAction.login(data.username, data.password);
 
-        await loginAction.launchBrowser('https://www.saucedemo.com/');
-        await loginAction.login('locked_out_user', 'secret_sauce');
-
-        const errorText = await loginAction.getErrorMessage();
-        expect(errorText).toContain('Epic sadface: Sorry, this user has been locked out.');
-    });
+            if (data.expectedError) {
+                await expect(loginAction.errorMessage).toContainText(data.expectedError);
+            } else {
+                await expect(page).toHaveURL('/inventory.html');
+            }
+        });
+    }
 
 });

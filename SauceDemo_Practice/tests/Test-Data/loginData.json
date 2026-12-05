@@ -1,0 +1,26 @@
+[
+    {
+        "caseName": "valid standard user",
+        "username": "standard_user",
+        "password": "secret_sauce",
+        "expectedError": null
+    },
+    {
+        "caseName": "locked out user",
+        "username": "locked_out_user",
+        "password": "secret_sauce",
+        "expectedError": "Sorry, this user has been locked out."
+    },
+    {
+        "caseName": "wrong password",
+        "username": "standard_user",
+        "password": "wrong_password",
+        "expectedError": "Username and password do not match"
+    },
+    {
+        "caseName": "empty username",
+        "username": "",
+        "password": "secret_sauce",
+        "expectedError": "Username is required"
+    }
+]
